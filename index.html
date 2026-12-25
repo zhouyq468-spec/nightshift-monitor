@@ -8,11 +8,18 @@ main,#scene,#shade,#off,#noise,main:after,#ghost{position:absolute;inset:0;overf
 main{--edge:4vw;--red:#ee5045;isolation:isolate}
 #scene{background:url(hero.png) 70% center/cover;transition:filter .1s}
 #film{position:absolute;width:max(100vw,177.78vh);height:max(100vh,56.25vw);left:50%;top:50%;transform:translate(-50%,-50%);background:url(grid.png) 0 0/201% 201%;display:none}
-#ghost{transform-origin:71.5% 72%;pointer-events:none;opacity:.96}
-#ghost:before,#ghost:after{position:absolute;content:"";left:71.5%;transform:translateX(-50%)}
-#ghost:before{top:70%;height:4%;width:12%;background:radial-gradient(ellipse,#000c,transparent 70%);filter:blur(2px)}
-#ghost:after{height:38%;bottom:28%;aspect-ratio:0.493;background:url(ghost.png) center/100% 100%;filter:brightness(var(--light,.8)) blur(.65px) drop-shadow(0 0 3px #06181980)}
-
+#ghost{inset:auto;position:absolute;overflow:visible;aspect-ratio:.493;transform-origin:50% 100%;pointer-events:none;transform:translate(-50%,-100%) scaleY(var(--up))}
+#ghost:before,#ghost:after,.body,.body:before,.body:after{content:"";position:absolute;inset:0;pointer-events:none}
+#ghost:before{inset:94% -48% -12%;background:radial-gradient(ellipse at 50% 28%,#000e,transparent 33%),radial-gradient(ellipse at 48% 44%,#000a,transparent 69%);transform:skewX(-28deg)}
+#ghost:after{background:url(ghost.png) center/contain no-repeat;filter:brightness(0) blur(7px);opacity:var(--cast);transform:translate(13%,1%) skewX(-5deg);transform-origin:bottom;z-index:-1}
+.body{background:url(ghost.png) center/100% 100%;transform-origin:51% 99%;animation:lean 6.4s ease-in-out infinite;filter:grayscale(.95) brightness(var(--light)) contrast(1.16) blur(var(--soft));isolation:isolate}
+.body:before,.body:after{-webkit-mask:url(ghost.png) center/100% 100% no-repeat;mask:url(ghost.png) center/100% 100% no-repeat}
+.body:before{background:linear-gradient(96deg,#000b 24%,transparent 43%,#fff2 57%,#0008 77%),linear-gradient(transparent 39%,#0006 95%);mix-blend-mode:multiply}
+.body:after{background:radial-gradient(ellipse 22% 19% at 63% 10%,#fff8,transparent),linear-gradient(165deg,#fff4,transparent 27%);mix-blend-mode:screen}
+#ghost{filter:sepia(.42) hue-rotate(125deg) saturate(.83)}
+@keyframes lean{0%,100%{transform:rotate(-.8deg)}48%{transform:rotate(1deg)}56%{transform:rotate(.8deg)}}
+@media(prefers-reduced-motion:reduce){.body{animation:none}}
+@media(min-width:761px) and (min-aspect-ratio:3/2){#film.entry{width:100%;height:96%;top:45%}}
 #shade{background:radial-gradient(ellipse at 54% 45%,transparent 34%,#0005 70%,#000d),linear-gradient(90deg,#0004,transparent 70%)}
 #off{background:black;display:none}
 main:after{content:"";pointer-events:none;background:repeating-linear-gradient(#0000 0 2px,#0002 2px 3px);z-index:6}
@@ -60,10 +67,17 @@ nav button:disabled{opacity:.36;pointer-events:none}#meter{margin:8px auto}#stat
 #panel.danger #snap:not(:disabled){border-color:#d58773}
 @media(min-width:621px){nav button{grid-column:auto}}
 @media(max-width:620px){#status{top:12%}#panel{padding-bottom:75px}}
+
+#panel{padding-bottom:max(3vh,env(safe-area-inset-bottom))}
+#film.office #ghost{clip-path:polygon(-60% -50%,160% -50%,160% var(--cut),-60% var(--cut))}
+.wet .body{-webkit-box-reflect:below -1px linear-gradient(transparent 58%,rgba(0,0,0,.25))}
+#film.stair #ghost:after{transform:translate(-18%,1%) skewX(8deg)}
+@media(min-width:761px){#film.entry{top:42%}}
+@media(max-height:530px){#panel{padding-bottom:8px}}
 </style><link rel="preload" as="image" href="extra.png">
 <main>
 <svg style="position:absolute;width:0;height:0"><filter id="rough"><feTurbulence baseFrequency=".44" numOctaves="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4"/></filter></svg>
-<div id="scene"><div id="film"><div id="ghost"></div></div></div><div id="shade"></div><div id="off"></div>
+<div id="scene"><div id="film"><div id="ghost"><div class="body"></div></div></div></div><div id="shade"></div><div id="off"></div>
 <header><span id="rec">REC &nbsp; / &nbsp; VHS — 04</span><div class="tools">
 <button id="sound" aria-label="静音" title="声音"><svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z"/><path id="waves" d="M15 8Q19 12 15 16M18 5Q25 12 18 19"/></svg></button>
 <button id="full" title="切换全屏" aria-label="全屏"><svg viewBox="0 0 24 24"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg></button>
@@ -187,11 +201,19 @@ function render(){
  film.style.backgroundImage='url('+face[which]+')';film.style.backgroundPosition=monster?'100% 100%':['0 0','100% 0','0 100%'][cam%3]
  cams.forEach((b,i)=>{b.classList.toggle('active',i===cam&&s!=='电');b.textContent=num(i)+' '+names[i]+(s==='巡'&&seen.has(i)?' ✓':'')})
  $('status').textContent='第 '+(chapter+1)+' 章  /  '+(index+1)+' · '+chapters[chapter][2].length+'  '+('黑电息终'.includes(s)?'':' CAM '+num(cam))
- ghost.hidden=monster||!(s==='敲'||('寻双跟'.includes(s)&&(cam===target||cam===decoy))||(s==='巡'&&cam===5&&time>1))
+ film.classList.toggle("entry",cam===2&&!monster);
+ film.classList.toggle("office",cam===5&&cam!==decoy)
+ film.classList.toggle("stair",cam===1)
+ film.classList.toggle("wet",(cam===0||cam===4)&&cam!==decoy);ghost.hidden=monster||!(s==='敲'||('寻双跟'.includes(s)&&(cam===target||cam===decoy))||(s==='巡'&&cam===5&&time>1))
  if(!ghost.hidden){
- let z=s==='敲'?1.6+time*.15:s==='跟'?1.22:.8+Math.floor(time/6)*.19
- let y=cam===decoy?16:[61,68,75,72,66,65][cam]
- ghost.style.setProperty('--light',[.87,.83,.78,.65,.69,.7][cam]);ghost.style.transform='translate('+([50,56,53,50,56,47][cam]-71.5)+'%,'+(y-72)+'%) scale('+z+','+(cam===decoy?-z:z)+')'
+ const inverse=cam===decoy,close=s==='敲',dist=close?1:s==='跟'?.55:Math.min(1,Math.floor(time/6)*.23)
+ const h=close?70+time*3:[33,41,58,54,38,35][cam]+dist*[29,19,13,15,24,9][cam]
+ const y=inverse?9:[61,70,86,85,70,47][cam]+dist*[21,13,9,10,14,5][cam]
+ ghost.style.left=[50,59,46,50,56,44][cam]+'%';ghost.style.top=y+'%';ghost.style.height=h+'%'
+ ghost.style.setProperty('--cut',100*(1-(y-34)/h)+'%');ghost.style.setProperty('--up',inverse?-1:1)
+ ghost.style.setProperty('--cast',[.13,.23,.54,.39,.13,.26][cam])
+ ghost.style.setProperty('--soft',(.78-dist*.36)+'px')
+ ghost.style.setProperty('--light',[1.17,1.13,1.29,1.01,1.04,1.08][cam])
  }
 }
 function done(line,delay=3){
