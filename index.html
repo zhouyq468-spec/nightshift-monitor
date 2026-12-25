@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="深夜值班，三路监控。楼里本该空无一人。"><link rel="preload" href="grid.png" as="image"><title>夜班  |  槐安里 4 号楼</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#020605;color:#e4e9df;font:16px "Microsoft YaHei",sans-serif;user-select:none;overflow:hidden}
+main,#scene,#shade,#off,#noise,main:after,#ghost{position:absolute;inset:0;overflow:hidden}
+main{--edge:4vw;--red:#ee5045;isolation:isolate}
+#scene{background:url(hero.png) 70% center/cover;transition:filter .1s}
+#film{position:absolute;width:max(100vw,177.78vh);height:max(100vh,56.25vw);left:50%;top:50%;transform:translate(-50%,-50%);background:url(grid.png) 0 0/201% 201%;display:none}
+#ghost{background:url(hero.png) 0 0/100% 100%;clip-path:polygon(68.9% 36%,70% 34.9%,71.4% 35.5%,72.6% 38%,73% 43%,74% 45%,74.3% 56%,73.7% 58%,73.6% 63%,74.2% 72.3%,69.2% 72.3%,69.5% 61%,69% 57%,68.5% 56%,68.7% 46%,69.7% 43%,68.8% 39%);transform-origin:71.5% 72%;filter:brightness(1.3)}
+#shade{background:radial-gradient(ellipse at 54% 45%,transparent 34%,#0005 70%,#000d),linear-gradient(90deg,#0004,transparent 70%)}
+#off{background:black;display:none}
+main:after{content:"";pointer-events:none;background:repeating-linear-gradient(#0000 0 2px,#0002 2px 3px);z-index:6}
+#noise{width:100%;height:100%;opacity:.065;pointer-events:none;z-index:5}
+header,footer{position:absolute;left:var(--edge);right:var(--edge);display:flex;align-items:center;justify-content:space-between;font:14px Consolas,monospace;letter-spacing:2px;color:#d2dcd5}
+header{top:5%;z-index:4}footer{bottom:5%;font-size:13px}
+#rec:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--red);margin-right:10px;box-shadow:0 0 9px #f33737aa;animation:blink 2s steps(1) infinite}
+@keyframes blink{85%{opacity:.2}}
+button{background:#05090899;color:inherit;border:1px solid #a1b6ae77;font:inherit;cursor:pointer;letter-spacing:2px;padding:13px 20px;touch-action:manipulation;border-radius:0}
+button:hover,button.active,button:focus-visible{background:#dce3d9;color:#111}
+.tools{display:flex;gap:10px}.tools button{padding:8px;background:transparent;border:0;color:#e3eae4}.tools button:hover{color:var(--red)}
+svg{display:block;width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.65}
+#menu{position:absolute;left:11%;top:49%;transform:translateY(-50%)}
+.small{font:14px Consolas,monospace;letter-spacing:4px;color:#b3c3bf;display:flex;align-items:center;gap:14px}
+.small:before{content:"";width:34px;height:2px;background:#d94439}
+h1{font:900 clamp(90px,11vw,180px)/1.2 SimSun,"Songti SC",serif;letter-spacing:.12em;margin:2.6vh 0 1.4vh -.04em;color:#e2e5d9;text-shadow:2px 1px #8d3b3777,-2px -1px #41877d77;filter:url(#rough)}
+.sub{font:15px Consolas,monospace;letter-spacing:.52em;color:#a0b4b0}
+#start{display:flex;align-items:center;gap:21px;margin-top:8vh;font-weight:bold;font-size:18px;letter-spacing:5px;border:1px solid #d5ded599;border-left:3px solid var(--red);padding:16px 33px;background:#13201e80}
+#start:before{content:"";border:7px solid transparent;border-left:11px solid var(--red);margin-right:-7px}
+#start:hover{color:white;background:#9c2723}
+.note{color:#a1acaa;font-size:12px;letter-spacing:2px;margin-top:20px}
+[hidden]{display:none!important}
+#panel{position:absolute;bottom:0;width:100%;text-align:center;background:linear-gradient(transparent,#010505ed 72%);padding:10vh 10px 5vh}
+#msg{font: bold clamp(17px,2vw,26px) SimSun,serif;letter-spacing:3px;text-shadow:0 2px 5px #000;margin-bottom:13px}
+#tip{color:#c0cec8;font-size:14px;letter-spacing:2px;line-height:1.6}
+nav{display:flex;justify-content:center;gap:10px;margin:22px auto 0;flex-wrap:wrap}
+#meter{height:3px;width:0;background:var(--red);margin:14px auto}
+#panel.danger #msg{color:#ff7367}
+.danger #power{border-color:#fa5648;color:white;background:#791e19}
+#status{position:absolute;top:13%;left:var(--edge);font:16px Consolas,monospace;letter-spacing:2px;text-shadow:1px 1px 3px black}
+#dialog{position:absolute;inset:0;background:#010404e8;display:grid;place-content:center;text-align:center;z-index:3;padding:24px}
+h2{font: bold 36px SimSun,serif;letter-spacing:7px;margin:0}
+p{white-space:pre-line;line-height:2;letter-spacing:2px;color:#c2d0c8;font-size:16px;margin:26px 0}
+#dialog button{justify-self:center}
+@media(max-width:760px){#menu{left:7%}h1{font-size:21vw}.small,.sub{font-size:12px}.note{font-size:11px;letter-spacing:1px}#scene{background-position:69% center}header,footer{font-size:11px}#panel{padding-bottom:3vh}nav{gap:5px;margin-top:12px}nav button{padding:12px 9px;font-size:14px}#tip{font-size:12px}#film{width:max(155vw,120vh);height:80vh;top:40%}#shade{background:linear-gradient(90deg,#000a,transparent 85%),linear-gradient(transparent 50%,#000b)}}
+@media(max-height:520px){h1{font-size:19vh}#start{margin-top:4vh;padding:9px 20px}.note{margin-top:9px}#panel{padding-bottom:2vh}nav{margin-top:5px}#meter{margin:5px auto}p{margin:12px 0;font-size:14px}header{top:2%}#status{top:16%}}
+@media(max-width:480px){nav{display:grid;grid-template-columns:repeat(6,1fr)}nav button{grid-column:span 2}#snap,#power{grid-column:span 3}#panel{padding-bottom:max(2vh,env(safe-area-inset-bottom))}}@media(max-width:1100px){#panel{padding-bottom:76px}footer{bottom:77px}}@media(max-height:500px){#panel{padding-bottom:64px}footer{display:none}}#panel{padding-top:5vh}#msg{font-size:clamp(17px,1.6vw,24px);line-height:1.35;margin-bottom:6px}
+nav{display:grid;grid-template-columns:repeat(6,1fr);max-width:760px;margin-top:10px;gap:6px}nav button{padding:11px 2px;letter-spacing:1px;font-size:15px}#snap,#power{grid-column:span 3;background:#132322e8;border-color:#a2bfb8}#panel.danger #power{background:#801f18}
+nav button:disabled{opacity:.36;pointer-events:none}#meter{margin:8px auto}#status{font-size:14px;line-height:1.7;white-space:pre-line;background:#0006;padding:3px 7px}
+#focus{position:absolute;top:41%;left:50%;transform:translate(-50%,-50%);font: bold 24px Consolas,monospace;letter-spacing:5px;text-shadow:0 2px 5px #000;color:#f4e4cb;pointer-events:none;text-align:center;white-space:pre}
+#dialog{overflow:auto}#dialog button{margin:5px}#resume{display:block;margin-top:12px;font-size:14px}#meter{box-shadow:0 0 9px #fd4036}#tip{font-size:14px;letter-spacing:1px}
+@media(max-width:620px){nav button{grid-column:span 2;padding:9px 1px;font-size:14px}#panel{padding-bottom:70px}#film{height:72vh;top:36%;width:max(135vw,110vh)}#focus{top:34%}#status{top:11%;font-size:12px}p{font-size:15px;letter-spacing:1px;line-height:1.8}h2{font-size:28px}#tip{font-size:13px}#menu{top:46%}}
+@media(max-height:530px){#panel{padding:0 5px 65px}nav{display:flex;margin-top:4px}nav button{flex:1;font-size:13px;padding:8px 0}#meter{margin:4px auto}#status{top:16%;font-size:12px}#focus{top:32%}p{margin:8px auto;line-height:1.5}#dialog{padding:6px}#resume{padding:6px}#menu{top:44%}.note{display:none}}
+#panel #snap,#panel #power{color:#eee}#panel #snap:active,#panel #power:active{background:#86362b}#panel #snap:disabled,#panel #power:disabled{opacity:.55}
+#panel.danger #snap:not(:disabled){border-color:#d58773}
+@media(min-width:621px){nav button{grid-column:auto}}
+@media(max-width:620px){#status{top:12%}#panel{padding-bottom:75px}}
+</style><link rel="preload" as="image" href="extra.png">
+<main>
+<svg style="position:absolute;width:0;height:0"><filter id="rough"><feTurbulence baseFrequency=".44" numOctaves="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4"/></filter></svg>
+<div id="scene"><div id="film"><div id="ghost"></div></div></div><div id="shade"></div><div id="off"></div>
+<header><span id="rec">REC &nbsp; / &nbsp; VHS — 04</span><div class="tools">
+<button id="sound" aria-label="静音" title="声音"><svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z"/><path id="waves" d="M15 8Q19 12 15 16M18 5Q25 12 18 19"/></svg></button>
+<button id="full" title="切换全屏" aria-label="全屏"><svg viewBox="0 0 24 24"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg></button>
+<button id="pause" hidden title="暂停" aria-label="暂停"><svg viewBox="0 0 24 24"><path stroke-width="4" d="M8 4V20M16 4V20"/></svg></button></div></header>
+<section id="menu"><div class="small">槐安里 · 4 号楼</div><h1>夜班</h1><div class="sub">NIGHT SHIFT / II</div>
+<button id="start">开始值班</button><button id="resume" hidden></button><div class="note">含突然惊吓与画面干扰 · 建议低音量</div></section>
+<footer id="foot"><span>1998.07.14</span><span id="clock"></span></footer>
+<div id="focus"></div><div id="status" hidden></div>
+<section id="panel" hidden><div id="msg"></div><div id="tip"></div><div id="meter"></div>
+<nav><button>01 走廊</button><button>02 楼梯</button><button>03 门口</button><button>04 电梯</button><button>05 泵房</button><button>06 室内</button><button id="snap">拍照</button><button id="power">关屏</button></nav></section>
+<section id="dialog" hidden><h2 id="title"></h2><p id="words"></p><button id="ok"></button></section>
+<canvas id="noise" width="460" height="260"></canvas>
+</main>
+<script>
+const $=id=>document.getElementById(id), buttons=[...document.querySelectorAll('nav button')],film=$('film'),ghost=$('ghost'),ctx=$('noise').getContext('2d'),data=ctx.createImageData(460,260)
+let ac,master,buf,mute=false
+function init(){
+ if(ac){ac.resume();return}
+ if(!window.AudioContext&&!window.webkitAudioContext)return
+ ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.connect(ac.destination);master.gain.value=mute?0:.55
+ buf=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate)
+ let ar=buf.getChannelData(0);for(let i=0;i<ar.length;i++)ar[i]=Math.random()*2-1
+ let src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();src.buffer=buf;src.loop=true;f.frequency.value=260;g.gain.value=.24;src.connect(f).connect(g).connect(master);src.start()
+}
+function fx(hz,d,v,end=hz,delay=0,noise=false){
+ if(!ac)return
+ let t=ac.currentTime+delay,s=noise?ac.createBufferSource():ac.createOscillator(),g=ac.createGain(),f=ac.createBiquadFilter()
+ if(noise){s.buffer=buf;f.type='bandpass';f.frequency.value=hz;f.frequency.exponentialRampToValueAtTime(end,t+d);s.connect(f).connect(g)}
+ else{s.frequency.value=hz;s.frequency.exponentialRampToValueAtTime(end,t+d);s.connect(g)}
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.009);g.gain.exponentialRampToValueAtTime(.0001,t+d);g.connect(master);s.start(t);s.stop(t+d)
+}
+function knock(i=0){fx(185,.42,.46,57,i);fx(600,.18,.45,180,i,true)}
+function hiss(){fx(2600,.24,.23,500,0,true);glitch=.16}
+$('sound').onclick=()=>{mute=!mute;if(master)master.gain.value=mute?0:.55;$('waves').setAttribute('d',mute?'M16 9L22 15M16 15L22 9':'M15 8Q19 12 15 16M18 5Q25 12 18 19');$('sound').ariaLabel=mute?'开启声音':'静音'}
+$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{})
+let state='menu',cam=0,target=0,time=0,limit=0,elapsed=0,glitch=0,paused=false,beat=0,chapter=0,index=0,progress=0,decoy=-1,flash=0,notice=0,mistakes=0,attempts=0,seq=[],step=0,next=0,reason='',last=-1,signal=0,seen=new Set(),clues=0
+const names=['走廊','楼梯','门口','电梯','泵房','室内'],cams=buttons.slice(0,6),A=$('snap'),B=$('power'),pick=a=>a[Math.floor(Math.random()*a.length)],num=i=>'0'+(i+1),key='nightshift-v2',face=['grid.png','extra.png']
+const chapters=[
+['00:17　清楼','上一班保安没交钥匙。他的椅子还是热的。\n\n巡查三路监控，找出白衣人。\n保持画面清晰，等对焦完成再拍照。\n听到三声连敲就关屏。只认绿灯。','巡寻敲寻敲'],
+['01:09　负一层','大楼图纸上没有地下室。\n刚才，电梯从负一层上来了。\n\n照着闪过的编号依次接通电路。\n门缝出现眼睛时，连续点「顶门」。\n它会假装已经走了。','电巡寻门寻敲电门'],
+['02:33　倒影','她开始同时出现在两个地方。\n倒挂的是她留给你的诱饵。\n\n只拍头朝上的人影。她会换位置。\n关屏后别相信白字，等绿灯亮。','双敲跟门双电敲双门'],
+['03:54　第六路','这台镜头正对着我的椅子。\n为什么画面里的椅子是空的？\n\n用监控跟住她，积满追踪进度。\n听见呼吸就按提示屏息，红灯时换气。\n她在听。','巡跟息双门电跟敲息双'],
+['05:42　交班','值班电话响了。接起来，是你自己的声音。\n「千万别让接班的人进来。」\n\n天亮前切断所有回路。\n监控会撒谎，注意门缝和绿灯。','电双息跟门敲双跟息门电终']
+]
+let saved=0
+try{saved=Number(localStorage.getItem(key))||0}catch{}
+if(saved>0&&saved<5){$('resume').hidden=false;$('resume').textContent='继续 · 第 '+(saved+1)+' 章'}
+function modal(title,msg,label,fn,alt,other){
+ $('dialog').hidden=false;$('title').textContent=title;$('words').textContent=msg;$('ok').textContent=label;$('ok').onclick=()=>{$('dialog').hidden=true;fn()}
+ $('alt')?.remove()
+ if(alt){let b=document.createElement('button');b.id='alt';b.textContent=alt;b.onclick=()=>{$('dialog').hidden=true;other()};$('dialog').append(b)}
+}
+function begin(c){
+ init();chapter=c;index=0;mistakes=0;state='intro';$('menu').hidden=$('foot').hidden=true;$('off').style.display='block';$('panel').hidden=$('status').hidden=$('pause').hidden=true
+ $('scene').style.background='black';film.style.display='block';$('focus').textContent=''
+ try{localStorage.setItem(key,c)}catch{}
+ modal(chapters[c][0],chapters[c][1],'开始巡查',()=>{cam=0;run()})
+}
+$('start').onclick=()=>begin(0);$('resume').onclick=()=>begin(saved)
+function count(){return chapter===0?3:chapter<3?5:6}
+function randomCam(exclude){return pick([0,1,2,3,4,5].slice(0,count()).filter(i=>i!==exclude))}
+function set(s,d){
+ state=s;time=progress=beat=notice=signal=flash=0;limit=d;decoy=-1;step=0
+ $('off').style.display=['黑','息','电','终'].includes(s)?'block':'none';$('focus').textContent='';$('focus').style.color='';$('panel').className=['门','敲','息'].includes(s)?'danger':''
+ $('panel').hidden=$('status').hidden=$('pause').hidden=false
+ $('rec').textContent=chapters[chapter][0].slice(0,5)+'  /  REC'
+ $('meter').style.width='0';film.style.transform='translate(-50%,-50%)'
+ A.disabled=B.disabled=false;A.textContent='拍照';B.textContent='关屏'
+ cams.forEach((b,i)=>{b.hidden=i>=count();b.disabled=!'巡寻双跟电'.includes(s);b.style.gridColumn=count()===3?'span 2':''})
+}
+function say(m,t){$('msg').textContent=m;$('tip').textContent=t}
+let echo=0,peek=false
+function run(){
+ if(index>=chapters[chapter][2].length){begin(chapter+1);return}
+ const s=chapters[chapter][2][index]
+ set(s,({巡:50,寻:32,双:28,跟:39,门:13,敲:5.6,息:16,电:32,终:0})[s]+(['寻','双','跟','巡'].includes(s)?Math.min(6,attempts*2):0))
+ hiss();target=randomCam(cam);next=6;seen.clear();peek=false;echo=2+Math.random()*3
+ if(s==='巡'){A.disabled=true;A.textContent='记录';say('巡查所有机位','每路停留 2 秒，出现信号后点记录')}
+ if(s==='寻'||s==='双'){if(s==='双')decoy=randomCam(target);say('有人进了楼。',s==='双'?'找正立的人影，对焦后拍照。别拍倒影。':'切换监控寻找白衣人，等对焦后拍照')}
+ if(s==='跟'){fx(440,2,.12,86,0,true);say('别让她离开画面。','切换到有人影的画面，累计追踪 14 秒');A.disabled=true;B.textContent='定位'}
+ if(s==='门'){cam=2;A.textContent='顶门';B.textContent='松手';say('门缝里有只眼睛。','连续点「顶门」抵抗，撑到倒计时结束');progress=55;fx(820,2,.34,90,0,true)}
+ if(s==='敲'){say('咚、咚、咚。','三声连敲，立刻关屏！');cam=2;knock();knock(.24);knock(.61)}
+ if(s==='电'){seq=Array.from({length:chapter===1?3:4},()=>randomCam(-1));A.textContent='重播';B.disabled=true;showSeq()}
+ if(s==='息'){cam=5;A.textContent='屏息';B.textContent='换气';say('椅背后有呼吸声。','白灯点屏息，红灯点换气。每次变灯都要点。');next=0}
+ if(s==='终'){A.textContent='接听电话';B.textContent='剪断电话线';say('06:00　来电显示是你的工号。','「是我，快接电话。门外那个才是假的。」');fx(1180,2,.12,1180)}
+ render()
+}
+function showSeq(){time=0;step=0;last=-1;say('记住闪过的机位编号。','显示结束后，按顺序点机位。可重播。')}
+function render(){
+ let s=state,monster=s==='门'||s==='死'||flash>0,which=monster?(s==='门'||(s==='死'&&last===1)?1:0):+(cam>=3)
+ film.style.backgroundImage='url('+face[which]+')';film.style.backgroundPosition=monster?'100% 100%':['0 0','100% 0','0 100%'][cam%3]
+ cams.forEach((b,i)=>{b.classList.toggle('active',i===cam&&s!=='电');b.textContent=num(i)+' '+names[i]+(s==='巡'&&seen.has(i)?' ✓':'')})
+ $('status').textContent='第 '+(chapter+1)+' 章  /  '+(index+1)+' · '+chapters[chapter][2].length+'  '+('黑电息终'.includes(s)?'':' CAM '+num(cam))
+ ghost.hidden=monster||!(s==='敲'||('寻双跟'.includes(s)&&(cam===target||cam===decoy))||(s==='巡'&&cam===5&&time>1))
+ if(!ghost.hidden){
+ let z=s==='敲'?1.6+time*.15:s==='跟'?1.22:.8+Math.floor(time/6)*.19
+ let y=cam===decoy?16:[61,68,75,72,66,65][cam]
+ ghost.style.transform='translate('+([50,56,53,50,56,47][cam]-71.5)+'%,'+(y-72)+'%) scale('+z+','+(cam===decoy?-z:z)+')'
+ }
+}
+function done(line,delay=3){
+ set('过',delay);say(line,'');A.disabled=B.disabled=true;hiss();render()
+}
+function hurt(why,type=0){
+ if(state==='死')return
+ reason=why;last=type;set('死',1.65);$('panel').hidden=$('pause').hidden=$('status').hidden=true;render()
+ fx(2500,1.6,.5,130,0,true);fx(405,1,.16,41);fx(102,1.7,.4,28);knock(.12);glitch=.23
+}
+function wrong(txt){
+ mistakes++;notice=2;flash=.42;fx(1900,.8,.32,290,0,true);time+=2;progress=0;$('msg').textContent=txt;render()
+}
+function change(i){
+ if(paused||i>=count()||cams[i].disabled||!$('dialog').hidden)return
+ if(state==='电'){
+ if(time<seq.length*1.35)return
+ if(i===seq[step]){fx(500+step*90,.3,.12);step++;if(step===seq.length)done(chapter===4?'电源已切断。电话还在响。':'线路接通。有人在另一头呼吸。')}
+ else{mistakes++;step=0;hiss();say('顺序错误，从第一位重试。','忘记顺序可以重播。')}
+ return
+ }
+ if(i===cam)return; if(state==='巡')A.disabled=true
+ cam=i;signal=0;hiss();render()
+}
+cams.forEach((b,i)=>b.onclick=()=>change(i))
+function act(a){
+ if(paused||!$('dialog').hidden)return
+ let s=state
+ if(s==='息'){
+ if(!signal)return
+ if(a!==(step%2===1))return hurt('它听见你了。白灯屏息，红灯换气。',1)
+ signal=0;fx(640,1,.09,150,0,true);$('focus').textContent=a?'……':'呼';return
+ }
+ if(s==='电'){if(a)showSeq();return}
+ if(s==='门'){
+ if(!a)return hurt('它还抓着门把。顶到时间结束。',1)
+ progress=Math.min(100,progress+13);fx(95,.25,.3,38);return
+ }
+ if(s==='终'){ending(a);return}
+ if(s==='黑'){
+ if(!a){if(time>=limit)done('门外只剩下一双湿鞋。');else hurt('那行字是它写的。只在绿灯亮起后开屏。')}
+ return
+ }
+ if(s==='敲'){if(!a){set('黑',7+Math.random()*4);A.disabled=true;B.textContent='开屏';say('屏幕已关闭。','只认绿灯，别相信文字。');render()}else hurt('三声连敲时要关屏。');return}
+ if(s==='跟'){if(!a){$('msg').textContent='信号在 '+num(target)+' 号机位';notice=1.8;fx(800,.3,.08)}return}
+ if(!a){$('msg').textContent='还没听见三声连敲。';notice=1.2;return}
+ if(s==='巡'){
+ if(signal<2||seen.has(cam))return
+ seen.add(cam);fx(530,.28,.13);render()
+ if(seen.size===count())done(['三路都空着。为什么有四个人的脚步声？','泵房里漂着你的值班证。','','你刚才明明一直坐在这里。'][chapter],4)
+ }else if(s==='寻'||s==='双'){
+ if(cam===decoy)return hurt('别拍倒挂的人影。它会顺着镜头出来。',1)
+ if(cam!==target)return wrong('底片上只有一张脸。')
+ if(signal<2.4){$('msg').textContent='再等一下，对焦还没完成。';notice=.8;return}
+ clues++;done(pick(['她比上一帧近了三米。','照片上有你的指纹，在里面。','底片背后写着「别回头」。','她的影子还留在镜头里。','相机里传来一声吞咽。']),3.4)
+ }
+}
+A.onclick=()=>act(true);B.onclick=()=>act(false)
+function ending(answer){
+ if(answer)return hurt('电话里传来你自己的尖叫。',1)
+ set('完',0);$('panel').hidden=$('status').hidden=$('pause').hidden=true;$('off').style.display='block'
+ modal(mistakes===0&&attempts===0&&clues>=8?'结局 · 无人接班':'结局 · 交班成功',mistakes===0&&attempts===0&&clues>=8?'你带着全部底片离开了。\n天亮后，照片里只剩一张空椅子。':'你终于走出了楼。\n路过门卫室时，里面的你抬头看了你一眼。\n\n今晚拍下 '+clues+' 张底片。','返回片头',()=>location.reload())
+}
+function pause(){
+ if(paused||$('pause').hidden)return
+ paused=true;ac?.suspend();modal('暂停值班','机位 1–6　左键动作 空格　右键动作 F\n三声连敲关屏，绿灯开屏。\n看见门缝里的眼睛就连续顶门。','继续',()=>{paused=false;ac?.resume()},'返回片头',()=>location.reload())
+}
+$('pause').onclick=pause;document.onvisibilitychange=()=>{if(document.hidden)pause()}
+document.onkeydown=e=>{
+ if(e.repeat)return
+ let k=e.key.toLowerCase()
+ if(k==='p'){paused?$('ok').click():pause();return}
+ if(!$('dialog').hidden||state==='menu')return
+ if(/^[1-6]$/.test(k))change(+k-1)
+ if(k===' '){e.preventDefault();A.click()}if(k==='f')B.click()
+}
+function update(dt){
+ elapsed+=dt;time+=dt;glitch=Math.max(0,glitch-dt);signal+=state==='息'?0:dt;notice=Math.max(0,notice-dt)
+ const s=state,F=$('focus'),remain=limit-time
+ if(s==='menu'){$('clock').textContent='SP   '+new Date(11758000+elapsed*1000).toISOString().slice(11,19);return}
+ if(['intro','完','停'].includes(s))return
+ if(['巡','寻','双','跟'].includes(s)&&time>=echo){
+ echo=time+4+Math.random()*3;fx(960,2.8,.13,240,0,true);fx(65,3,.13,37)
+ if(chapter>0&&!peek&&cam!==target&&cam!==decoy&&Math.random()<.55){peek=true;flash=.28;glitch=.14;render();knock()}
+}
+if(flash>0){flash-=dt;if(flash<=0)render()}
+ if(s==='死'){
+ film.style.transform='translate(-50%,-50%) scale('+(1+time*.29+Math.random()*.04)+')'
+ if(remain<=0){state='停';attempts++;modal('录影中断',reason+'\n第 '+(chapter+1)+' 章 · 事件 '+(index+1),'从这里重试',()=>{if(index===chapters[chapter][2].length-1&&chapter===4)index--;run()},'返回片头',()=>location.reload())}
+ return
+ }
+ if(s==='过'){if(remain<=0){index++;run()}return}
+ if(s==='终'){if(time>beat){beat=time+4;fx(1000,1,.11);fx(1020,1,.09,1020,.4)}return}
+ if(s==='黑'){
+ if(time>beat&&remain>1.5){beat=time+1.4;knock();fx(1370,1.8,.17,250,0,true)}
+ if(remain<=0){F.style.color='#6bffa4';F.textContent='●';say('安全，可以开屏。','绿灯亮了。')}
+ else if(time>3&&remain>1.5){$('msg').textContent='安全，可以开屏。';F.textContent='○'}
+ else if(time>=3){F.textContent='';$('msg').textContent='「你怎么还不开？」'}
+ return
+ }
+ if(s==='电'){
+ let i=Math.floor(time/1.35)
+ if(i<seq.length){if(i!==last){last=i;fx(370+seq[i]*75,.6,.16)}F.textContent=time%1.35<1?num(seq[i]):''}
+ else{F.textContent=seq.map((x,i)=>i<step?num(x):'__').join(' ');if(last!==99){last=99;say('依次点亮电路。','按刚才的顺序点击机位。')}}
+ }
+ if(s==='巡'){
+ F.textContent=seen.has(cam)?'✓':signal<2?'▸ '+Math.floor(signal*50)+'%':'[ + ]'
+ A.disabled=seen.has(cam)||signal<2
+ if(!notice)$('msg').textContent='巡查记录  '+seen.size+' / '+count()
+ if(time>beat){beat=time+4;fx(270,1,.2,76,0,true)}
+ }
+ if(['寻','双','跟','敲'].includes(s)){
+ if(time>beat){beat=time+(cam===target?.85:1.5);fx(82,.55,.27,36);fx(73,.45,.19,31,.22)}
+ if(s==='敲'){render();if(time>next-4){knock();next+=1.3}}
+ else{
+ let found=cam===target
+ if(s==='跟'){
+ if(found)progress+=dt
+ if(progress>=14)return done('追踪结束。最后一帧拍的是你的后脑。')
+ if(!notice)$('msg').textContent='追踪  '+Math.floor(progress)+' / 14 秒'
+ F.textContent=found?'[ ▪ ]':''
+ if(time>=next){let prev=target;target=randomCam(prev);next=time+4.8;hiss();render();$('tip').textContent='拖行声来自'+names[target]+'。跟上她。'}
+ }else{
+ if(time>=next){next+=6;if(s==='双'&&!found){let old=target;target=randomCam(decoy);if(target===old)target=randomCam(decoy);signal=0;hiss()}render()}
+ F.textContent=found||cam===decoy?signal>=2.4?'[ + ]':'[ '+Math.floor(signal/2.4*100)+'% ]':''
+ if(!notice)$('msg').textContent=found||cam===decoy?signal>=2.4?'对焦完成。':'保持镜头稳定。':time>10?'有脚步声，来自'+names[target]+'。':'寻找人影。'
+ }
+ }
+ }
+ if(s==='门'){
+ progress-=dt*(18+chapter*2)
+ if(progress<=0)return hurt('它挤开了门。连续快速点顶门。',1)
+ if(time>=beat){beat=time+.8+Math.random();knock();glitch=.13}
+ F.textContent='门锁 '+Math.ceil(progress)+'%';$('msg').textContent=(time>5&&time<8?'「我走了，松手吧。」':'顶住门！')+' '+Math.ceil(remain)+' 秒'
+ film.style.transform='translate(-50%,-50%) scale('+(1.32-progress*.003)+')'
+ if(remain<=0)return done('锁舌扣上了。门外的笑声停了。')
+ }
+ if(s==='息'){
+ if(time>=next){
+ if(signal)return hurt('呼吸声暴露了你。每次变灯都要操作。',1)
+ if(step===6)return done('那口气，终于从耳后移开了。')
+ signal=1;step++;next=time+2.7;F.style.color=step%2?'#fff':'#ff4536';F.textContent=step%2?'● 屏息':'● 换气';fx(step%2?1500:650,2.6,.19,240,0,true)
+ }
+ }
+ if(remain<=0&&s!=='息')return hurt(({巡:'每个机位停留两秒后点记录。',寻:'找到正立的她，对焦完成后拍照。',双:'她会移动，听脚步，找正立人影。',跟:'点定位找她，切到她所在的机位。',敲:'三声连敲，立即关屏。',电:'记下闪过的编号，再按顺序点击机位。'})[s])
+ $('meter').style.width=Math.max(0,(s==='息'?(next-time)/2.7:remain/limit)*Math.min(77,56000/innerWidth))+'%'
+}
+let prev=performance.now()
+setInterval(()=>{
+ let now=performance.now(),dt=Math.min(.25,(now-prev)/1000);prev=now
+ if(paused)return
+ update(dt)
+ let a=data.data
+ for(let i=0;i<a.length;i+=4){a[i]=a[i+1]=a[i+2]=Math.random()*255;a[i+3]=255}
+ ctx.putImageData(data,0,0)
+ $('noise').style.opacity=glitch>0?.42:state==='dark'?.014:.058
+ $('scene').style.filter='brightness('+(glitch>0?.46:Math.random()<.012?.64:.96+Math.random()*.06)+')'
+},66)
+</script></html>
+
+
+
