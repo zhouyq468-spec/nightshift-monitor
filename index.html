@@ -99,7 +99,7 @@ let state='menu',cam=0,target=0,time=0,limit=0,elapsed=0,glitch=0,paused=false,b
 const names=['走廊','楼梯','门口','电梯','泵房','室内'],cams=buttons.slice(0,6),A=$('snap'),B=$('power'),pick=a=>a[Math.floor(Math.random()*a.length)],num=i=>'0'+(i+1),key='nightshift-v2',face=['grid.png','extra.png']
 const chapters=[
 ['00:17　清楼','上一班保安没交钥匙。他的椅子还是热的。\n\n巡查三路监控，找出白衣人。\n保持画面清晰，等对焦完成再拍照。\n听到三声连敲就关屏。只认绿灯。','巡寻敲寻敲'],
-['01:09　负一层','大楼图纸上没有地下室。\n刚才，电梯从负一层上来了。\n\n照着闪过的编号依次接通电路。\n门缝出现眼睛时，连续点「顶门」。\n它会假装已经走了。','电巡寻门寻敲电门'],
+['01:09　负一层','大楼图纸上没有地下室。\n刚才，电梯从负一层上来了。\n\n照着闪过的编号依次接通电路。\n门缝有东西时，连续点「顶门」。\n它会假装已经走了。','电巡寻门寻敲电门'],
 ['02:33　倒影','她开始同时出现在两个地方。\n倒挂的是她留给你的诱饵。\n\n只拍头朝上的人影。她会换位置。\n关屏后别相信白字，等绿灯亮。','双敲跟门双电敲双门'],
 ['03:54　第六路','这台镜头正对着我的椅子。\n为什么画面里的椅子是空的？\n\n用监控跟住她，积满追踪进度。\n听见呼吸就按提示屏息，红灯时换气。\n她在听。','巡跟息双门电跟敲息双'],
 ['05:42　交班','值班电话响了。接起来，是你自己的声音。\n「千万别让接班的人进来。」\n\n天亮前切断所有回路。\n监控会撒谎，注意门缝和绿灯。','电双息跟门敲双跟息门电终']
@@ -121,7 +121,36 @@ function begin(c){
 $('start').onclick=()=>begin(0);$('resume').onclick=()=>begin(saved)
 function count(){return chapter===0?3:chapter<3?5:6}
 function randomCam(exclude){return pick([0,1,2,3,4,5].slice(0,count()).filter(i=>i!==exclude))}
+
+const doorPic=new Image()
+doorPic.src='doors.png'
+let door=-1,deck=[],stage=-1,rush=0,retreat=0,returnAt=0,impact=0,flip=1
+function startDoor(){
+ if(!deck.length){
+  let a=pick([0,1,2].filter(i=>i!==door)),b=pick([0,1,2].filter(i=>i!==a))
+  deck=[a,b,3-a-b]
+ }
+ door=deck.shift();stage=-1;flip=Math.random()<.5?-1:1
+ rush=2.7+Math.random()*1.7;retreat=5.1+Math.random()*1.7;returnAt=retreat+1.2+Math.random()*1.6;impact=0
+}
+function paintDoor(){
+ if(!doorPic.naturalWidth)return
+ const hiding=time>=retreat&&time<returnAt
+ const part=hiding?0:time<1.1?0:progress<31||time>10.9||time>=returnAt&&time<returnAt+.95||time>=rush&&time<rush+.85?2:1
+ if(stage!==part){
+  stage=part;impact=time+.46;glitch=.12
+  film.style.backgroundImage='url(doors.png)'
+  film.style.backgroundSize='306% 306%'
+  film.style.backgroundPosition=[.5,50,99.5][part]+'% '+[.5,50,99.5][door]+'%'
+  if(part===2){knock();fx([1900,850,360][door],1.3,.38,95,0,true);fx(128,.69,.24,32)}
+  if(hiding)fx(710,1.5,.14,180,0,true)
+ }
+ const kick=Math.max(0,impact-time)*2,zoom=1.055+(100-progress)*.0014+part*.045+kick*.035
+ film.style.transform='translate(-50%,-50%) translate('+(Math.sin(time*1.8)*6+kick*9)+'px,'+(Math.cos(time*2.1)*5+kick*8)+'px) scale('+flip*zoom+','+zoom+')'
+ film.style.filter='blur('+(1.45+part*.24+kick*3.2+.3*Math.sin(time*3))+'px) saturate(.48) brightness(.79) contrast(1.16)'
+}
 function set(s,d){
+ film.style.backgroundSize="";film.style.filter=s==="死"?"blur(2px)":"";
  state=s;time=progress=beat=notice=signal=flash=0;limit=d;decoy=-1;step=0
  $('off').style.display=['黑','息','电','终'].includes(s)?'block':'none';$('focus').textContent='';$('focus').style.color='';$('panel').className=['门','敲','息'].includes(s)?'danger':''
  $('panel').hidden=$('status').hidden=$('pause').hidden=false
@@ -140,7 +169,7 @@ function run(){
  if(s==='巡'){A.disabled=true;A.textContent='记录';say('巡查所有机位','每路停留 2 秒，出现信号后点记录')}
  if(s==='寻'||s==='双'){if(s==='双')decoy=randomCam(target);say('有人进了楼。',s==='双'?'找正立的人影，对焦后拍照。别拍倒影。':'切换监控寻找白衣人，等对焦后拍照')}
  if(s==='跟'){fx(440,2,.12,86,0,true);say('别让她离开画面。','切换到有人影的画面，累计追踪 14 秒');A.disabled=true;B.textContent='定位'}
- if(s==='门'){cam=2;A.textContent='顶门';B.textContent='松手';say('门缝里有只眼睛。','连续点「顶门」抵抗，撑到倒计时结束');progress=55;fx(820,2,.34,90,0,true)}
+ if(s==='门'){startDoor();cam=2;A.textContent='顶门';B.textContent='松手';say('有东西在扒门。','连续点「顶门」抵抗，撑到倒计时结束');progress=55;fx(820,2,.34,90,0,true)}
  if(s==='敲'){say('咚、咚、咚。','三声连敲，立刻关屏！');cam=2;knock();knock(.24);knock(.61)}
  if(s==='电'){seq=Array.from({length:chapter===1?3:4},()=>randomCam(-1));A.textContent='重播';B.disabled=true;showSeq()}
  if(s==='息'){cam=5;A.textContent='屏息';B.textContent='换气';say('椅背后有呼吸声。','白灯点屏息，红灯点换气。每次变灯都要点。');next=0}
@@ -149,6 +178,7 @@ function run(){
 }
 function showSeq(){time=0;step=0;last=-1;say('记住闪过的机位编号。','显示结束后，按顺序点机位。可重播。')}
 function render(){
+ if(state==="门")stage=-1;
  let s=state,monster=s==='门'||s==='死'||flash>0,which=monster?(s==='门'||(s==='死'&&last===1)?1:0):+(cam>=3)
  film.style.backgroundImage='url('+face[which]+')';film.style.backgroundPosition=monster?'100% 100%':['0 0','100% 0','0 100%'][cam%3]
  cams.forEach((b,i)=>{b.classList.toggle('active',i===cam&&s!=='电');b.textContent=num(i)+' '+names[i]+(s==='巡'&&seen.has(i)?' ✓':'')})
@@ -223,7 +253,7 @@ function ending(answer){
 }
 function pause(){
  if(paused||$('pause').hidden)return
- paused=true;ac?.suspend();modal('暂停值班','机位 1–6　左键动作 空格　右键动作 F\n三声连敲关屏，绿灯开屏。\n看见门缝里的眼睛就连续顶门。','继续',()=>{paused=false;ac?.resume()},'返回片头',()=>location.reload())
+ paused=true;ac?.suspend();modal('暂停值班','机位 1–6　左键动作 空格　右键动作 F\n三声连敲关屏，绿灯开屏。\n看见门缝里的东西就连续顶门。','继续',()=>{paused=false;ac?.resume()},'返回片头',()=>location.reload())
 }
 $('pause').onclick=pause;document.onvisibilitychange=()=>{if(document.hidden)pause()}
 document.onkeydown=e=>{
@@ -288,11 +318,11 @@ if(flash>0){flash-=dt;if(flash<=0)render()}
  }
  }
  if(s==='门'){
- progress-=dt*(18+chapter*2)
+ progress-=dt*(18+chapter*2)*(time>=retreat&&time<returnAt?.4:time>returnAt&&time<returnAt+1?1.4:1)
  if(progress<=0)return hurt('它挤开了门。连续快速点顶门。',1)
- if(time>=beat){beat=time+.8+Math.random();knock();glitch=.13}
- F.textContent='门锁 '+Math.ceil(progress)+'%';$('msg').textContent=(time>5&&time<8?'「我走了，松手吧。」':'顶住门！')+' '+Math.ceil(remain)+' 秒'
- film.style.transform='translate(-50%,-50%) scale('+(1.32-progress*.003)+')'
+ if(time>=beat){beat=time+.8+Math.random();if(time<retreat||time>returnAt){knock();impact=time+.22;glitch=.1}}
+ F.textContent='门锁 '+Math.ceil(progress)+'%';$('msg').textContent=(time>=retreat&&time<returnAt?'「我走了，松手吧。」':'顶住门！')+' '+Math.ceil(remain)+' 秒'
+ paintDoor()
  if(remain<=0)return done('锁舌扣上了。门外的笑声停了。')
  }
  if(s==='息'){
@@ -313,7 +343,7 @@ setInterval(()=>{
  let a=data.data
  for(let i=0;i<a.length;i+=4){a[i]=a[i+1]=a[i+2]=Math.random()*255;a[i+3]=255}
  ctx.putImageData(data,0,0)
- $('noise').style.opacity=glitch>0?.42:state==='dark'?.014:.058
+ $('noise').style.opacity=glitch>0?.42:state==='门'?.105:state==='黑'?.014:.058
  $('scene').style.filter='brightness('+(glitch>0?.46:Math.random()<.012?.64:.96+Math.random()*.06)+')'
 },66)
 </script></html>
