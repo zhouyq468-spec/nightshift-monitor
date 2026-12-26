@@ -119,7 +119,7 @@ nav button:disabled{opacity:.36;pointer-events:none}#meter{margin:8px auto}#stat
 <button id="sound" aria-label="静音" title="声音"><svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z"/><path id="waves" d="M15 8Q19 12 15 16M18 5Q25 12 18 19"/></svg></button>
 <button id="full" title="切换全屏" aria-label="全屏"><svg viewBox="0 0 24 24"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg></button>
 <button id="pause" hidden title="暂停" aria-label="暂停"><svg viewBox="0 0 24 24"><path stroke-width="4" d="M8 4V20M16 4V20"/></svg></button></div></header>
-<section id="menu"><div class="small">槐安里 · 4 号楼</div><h1>夜班</h1><div class="sub">NIGHT SHIFT / II</div>
+<section id="menu"><div class="small">槐安里 · 4 号楼</div><h1>夜班</h1><div class="sub">NIGHT SHIFT / II · 短篇</div>
 <button id="start">开始值班</button><button id="resume" hidden></button><div class="note">含突然惊吓与画面干扰 · 建议低音量</div></section>
 <footer id="foot"><span>1998.07.14</span><span id="clock"></span></footer>
 <div id="focus"></div><div id="status" hidden></div>
@@ -163,11 +163,11 @@ $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():docum
 let state='menu',cam=0,target=0,time=0,limit=0,elapsed=0,glitch=0,paused=false,beat=0,chapter=0,index=0,progress=0,decoy=-1,flash=0,notice=0,mistakes=0,attempts=0,seq=[],step=0,next=0,reason='',last=-1,signal=0,seen=new Set(),clues=0
 const names=['走廊','楼梯','门口','电梯','泵房','室内'],cams=buttons.slice(0,6),A=$('snap'),B=$('power'),pick=a=>a[Math.floor(Math.random()*a.length)],num=i=>'0'+(i+1),key='nightshift-v2',face=['var(--imggrid)','var(--imgextra)']
 const chapters=[
-['00:17　清楼','上一班保安没交钥匙。他的椅子还是热的。\n\n巡查三路监控，找出白衣人。\n保持画面清晰，等对焦完成再拍照。\n听到三声连敲就关屏。只认绿灯。','巡寻敲寻敲'],
-['01:09　负一层','大楼图纸上没有地下室。\n刚才，电梯从负一层上来了。\n\n照着闪过的编号依次接通电路。\n门缝有东西时，连续点「顶门」。\n它会假装已经走了。','电巡寻门寻敲电门'],
-['02:33　倒影','她开始同时出现在两个地方。\n画面倒过来的那一路，是她留给你的诱饵。\n\n只拍画面正向的那一路。她会换位置。\n关屏后别相信白字，等绿灯亮。','双敲跟门双电敲双门'],
-['03:54　第六路','这台镜头正对着我的椅子。\n为什么画面里的椅子是空的？\n\n用监控跟住她，积满追踪进度。\n听见呼吸就按提示屏息，红灯时换气。\n她在听。','巡跟息双门电跟敲息双'],
-['05:42　交班','值班电话响了。接起来，是你自己的声音。\n「千万别让接班的人进来。」\n\n天亮前切断所有回路。\n监控会撒谎，注意门缝和绿灯。','电双息跟门敲双跟息门电终']
+['00:17　清楼','上一班保安没交钥匙。他的椅子还是热的。\n\n巡查三路监控，找出白衣人。\n保持画面清晰，等对焦完成再拍照。\n听到三声连敲就关屏。只认绿灯。','巡寻敲'],
+['01:09　负一层','大楼图纸上没有地下室。\n刚才，电梯从负一层上来了。\n\n照着闪过的编号依次接通电路。\n门缝有东西时，连续点「顶门」。\n它会假装已经走了。','电寻门'],
+['02:33　倒影','她开始同时出现在两个地方。\n画面倒过来的那一路，是她留给你的诱饵。\n\n只拍画面正向的那一路。她会换位置。\n拍下她，再跟住她。','双跟'],
+['03:54　第六路','这台镜头正对着我的椅子。\n为什么画面里的椅子是空的？\n\n调出椅子背后的画面，按下回放。\n听见呼吸就按提示屏息，红灯时换气。\n再听到三声连敲，关屏等绿灯。','回息敲'],
+['05:42　交班','总闸已经拉下，六路监控却还亮着。\n「千万别让接班的人进来。」\n\n找出时间停在 00:17 的那一路。\n切断它。别接自己的电话。','断终']
 ]
 let saved=0
 try{saved=Number(localStorage.getItem(key))||0}catch{}
@@ -178,7 +178,7 @@ function modal(title,msg,label,fn,alt,other){
  if(alt){let b=document.createElement('button');b.id='alt';b.textContent=alt;b.onclick=()=>{$('dialog').hidden=true;other()};$('dialog').append(b)}
 }
 function begin(c){$('empty').hidden=true;
- init();chapter=c;index=0;mistakes=0;state='intro';$('menu').hidden=$('foot').hidden=true;$('off').style.display='block';$('panel').hidden=$('status').hidden=$('pause').hidden=true
+ init();chapter=c;index=0;state='intro';$('menu').hidden=$('foot').hidden=true;$('off').style.display='block';$('panel').hidden=$('status').hidden=$('pause').hidden=true
  $('scene').style.background='black';film.style.display='block';$('focus').textContent=''
  try{localStorage.setItem(key,c)}catch{}
  modal(chapters[c][0],chapters[c][1],'开始巡查',()=>{cam=0;run()})
@@ -196,12 +196,12 @@ function startDoor(){
   deck=[a,b,3-a-b]
  }
  door=deck.shift();stage=-1;flip=Math.random()<.5?-1:1
- rush=2.7+Math.random()*1.7;retreat=5.1+Math.random()*1.7;returnAt=retreat+1.2+Math.random()*1.6;impact=0
+ rush=1.8+Math.random();retreat=3.6+Math.random();returnAt=retreat+1+Math.random();impact=0
 }
 function paintDoor(){
  if(!doorPic.naturalWidth)return
  const hiding=time>=retreat&&time<returnAt
- const part=hiding?0:time<1.1?0:progress<31||time>10.9||time>=returnAt&&time<returnAt+.95||time>=rush&&time<rush+.85?2:1
+ const part=hiding?0:time<1.1?0:progress<31||time>7.8||time>=returnAt&&time<returnAt+.95||time>=rush&&time<rush+.85?2:1
  if(stage!==part){
   stage=part;impact=time+.46;glitch=.12
   film.style.backgroundImage='var(--imgdoors)'
@@ -237,40 +237,44 @@ function set(s,d){
  $('rec').textContent=chapters[chapter][0].slice(0,5)+'  /  REC'
  $('meter').style.width='0';film.style.transform='translate(-50%,-50%)'
  A.disabled=B.disabled=false;A.textContent='拍照';B.textContent='关屏'
- cams.forEach((b,i)=>{b.hidden=i>=count();b.disabled=!'巡寻双跟电'.includes(s);b.style.gridColumn=count()===3?'span 2':''})
+ cams.forEach((b,i)=>{b.hidden=i>=count();b.disabled=!'巡寻双跟电回断'.includes(s);b.style.gridColumn=count()===3?'span 2':''})
 }
 function say(m,t){$('msg').textContent=m;$('tip').textContent=t}
 let echo=0,peek=false
 function run(){
  if(index>=chapters[chapter][2].length){begin(chapter+1);return}
  const s=chapters[chapter][2][index]
- set(s,({巡:50,寻:32,双:28,跟:39,门:13,敲:5.6,息:16,电:32,终:0})[s]+(['寻','双','跟','巡'].includes(s)?Math.min(6,attempts*2):0))
- hiss();target=randomCam(cam);next=6;seen.clear();peek=false;echo=2+Math.random()*3
+ set(s,({巡:50,寻:32,双:28,跟:39,门:9,回:28,断:32,敲:5.6,息:16,电:32,终:0})[s]+(['寻','双','跟','巡'].includes(s)?Math.min(6,attempts*2):0))
+ hiss();target=chapter===0&&s==='寻'?0:randomCam(cam);next=6;seen.clear();peek=false;echo=2+Math.random()*3
  if(s==='巡'){A.disabled=true;A.textContent='记录';say('巡查所有机位','依次巡查各机位，左上角亮绿灯后记录')}
- if(s==='寻'||s==='双'){if(s==='双')decoy=randomCam(target);say('楼里有动静。',s==='双'?'找有人影的正向画面。别拍倒置的机位。':'切换监控寻找白衣人，等对焦后拍照')}
- if(s==='跟'){fx(440,2,.12,86,0,true);say('别让她离开画面。','切换到有人影的画面，累计追踪 14 秒');A.disabled=true;B.textContent='定位'}
+ if(s==='回'){target=5;A.textContent='回放';B.disabled=true;say('谁坐在我的椅子上？','找到值班室的镜头，点回放。')}
+ if(s==='断'){A.textContent='断线';B.disabled=true;say('只有一路还停在交班前。','检查左上角时间，切断 00:17 那一路。')}
+ if(s==='寻'&&chapter===1){target=3;cam=0}
+ if(s==='寻'||s==='双'){if(s==='双'){target=pick([1,2,4]);decoy=randomCam(target)};say('楼里有动静。',s==='双'?'找有人影的正向画面。别拍倒置的机位。':'切换监控寻找白衣人，等对焦后拍照')}
+ if(s==='寻'&&chapter===1)say('电梯门只开了一条缝。','去电梯拍下门缝里的人。');if(s==='跟'){fx(440,2,.12,86,0,true);say('别让她离开画面。','切换到有人影的画面，累计追踪 8 秒');A.disabled=true;B.textContent='定位'}
  if(s==='门'){startDoor();cam=2;A.textContent='顶门';B.textContent='松手';say('有东西在扒门。','连续点「顶门」抵抗，撑到倒计时结束');progress=55;fx(820,2,.34,90,0,true)}
  if(s==='敲'){say('咚、咚、咚。','三声连敲，立刻关屏！');cam=2;knock();knock(.24);knock(.61)}
  if(s==='电'){seq=Array.from({length:chapter===1?3:4},()=>randomCam(-1));A.textContent='重播';B.disabled=true;showSeq()}
  if(s==='息'){cam=5;A.textContent='屏息';B.textContent='换气';say('椅背后有呼吸声。','白灯点屏息，红灯点换气。每次变灯都要点。');next=0}
- if(s==='终'){A.textContent='接听电话';B.textContent='剪断电话线';say('06:00　来电显示是你的工号。','「是我，快接电话。门外那个才是假的。」');fx(1180,2,.12,1180)}
+ if(s==='终'){$('off').style.display='block';A.textContent='接听电话';B.textContent='剪断电话线';say('06:00　来电显示是你的工号。','「是我，快接电话。门外那个才是假的。」');fx(1180,2,.12,1180)}
  render()
 }
 function showSeq(){time=0;step=0;last=-1;say('记住闪过的机位编号。','显示结束后，按顺序点机位。可重播。')}
 function render(){
+ if(state==='断')$('rec').textContent=(cam===target?'00:17':'05:42')+'  /  REC'
  if(state==="门")stage=-1;
  let s=state,monster=s==='门'||s==='死'||flash>0,which=monster?(s==='门'||(s==='死'&&last===1)?1:0):+(cam>=3)
  film.style.backgroundImage=face[which];film.style.backgroundPosition=monster?'100% 100%':['0 0','100% 0','0 100%'][cam%3]
  cams.forEach((b,i)=>{b.classList.toggle('active',i===cam&&s!=='电');b.textContent=num(i)+' '+names[i]+(s==='巡'&&seen.has(i)?' ✓':'')})
  $('status').textContent='第 '+(chapter+1)+' 章  /  '+(index+1)+' · '+chapters[chapter][2].length+'  '+('黑电息终'.includes(s)?'':' CAM '+num(cam))
  film.classList.toggle("entry",cam===2&&!monster);
- const appears=!monster&&(s==='敲'||('寻双跟'.includes(s)&&(cam===target||cam===decoy))||(s==='巡'&&cam===5&&time>1))
+ const appears=!monster&&(s==='映'||s==='敲'||('寻双跟'.includes(s)&&(cam===target||cam===decoy))||(s==='巡'&&cam===5&&time>1))
  if(appears)film.style.backgroundImage=cam<3?'var(--imghaunt)':'var(--imgwatch)'
  film.classList.toggle('reverse',appears&&cam===decoy)
  film.classList.toggle('reveal',appears)
  if(!monster||flash>0)film.style.transform='translate(-50%,-50%)'+(appears&&cam===decoy?' rotate(180deg)':'')
 }
-function done(line,delay=3){
+function done(line,delay=2.1){
  set('过',delay);say(line,'');A.disabled=B.disabled=true;hiss();render()
 }
 function hurt(why,type=0){
@@ -285,7 +289,7 @@ function change(i){
  if(paused||i>=count()||cams[i].disabled||!$('dialog').hidden)return
  if(state==='电'){
  if(time<seq.length*1.35)return
- if(i===seq[step]){fx(500+step*90,.3,.12);step++;if(step===seq.length)done(chapter===4?'电源已切断。电话还在响。':'线路接通。有人在另一头呼吸。')}
+ if(i===seq[step]){fx(500+step*90,.3,.12);step++;if(step===seq.length)done(chapter===4?'电源已切断。电话还在响。':'线路通了。电梯里有呼吸声。')}
  else{mistakes++;step=0;hiss();say('顺序错误，从第一位重试。','忘记顺序可以重播。')}
  return
  }
@@ -306,30 +310,36 @@ function act(a){
  if(!a)return hurt('它还抓着门把。顶到时间结束。',1)
  progress=Math.min(100,progress+13);fx(95,.25,.3,38);return
  }
+ if(s==='回'||s==='断'){
+ if(!a)return
+ if(cam!==target){say(s==='回'?'这里没有椅子。':'这一路的钟还在走。',s==='回'?'切到室内再回放。':'看左上角，找 00:17。');return}
+ if(s==='回'){set('映',3.2);A.disabled=B.disabled=true;hiss();render();say('回放　00:17','她一直趴在屏幕的另一边。');knock(.4);return}
+ done('六路全灭。电话响了。');$('off').style.display='block';return
+ }
  if(s==='终'){ending(a);return}
  if(s==='黑'){
  if(!a){if(time>=limit)done('门外只剩下一双湿鞋。');else hurt('那行字是它写的。只在绿灯亮起后开屏。')}
  return
  }
- if(s==='敲'){if(!a){set('黑',7+Math.random()*4);A.disabled=true;B.textContent='开屏';say('屏幕已关闭。','只认绿灯，别相信文字。');render()}else hurt('三声连敲时要关屏。');return}
+ if(s==='敲'){if(!a){set('黑',chapter===0?3.6:6.3);A.disabled=true;B.textContent='开屏';say('屏幕已关闭。','只认绿灯，别相信文字。');render()}else hurt('三声连敲时要关屏。');return}
  if(s==='跟'){if(!a){$('msg').textContent='信号在 '+num(target)+' 号机位';notice=1.8;fx(800,.3,.08)}return}
  if(!a){$('msg').textContent='还没听见三声连敲。';notice=1.2;return}
  if(s==='巡'){
  if(signal<2||seen.has(cam))return
  seen.add(cam);fx(530,.28,.13);render()
- if(seen.size===count())done(['三路都空着。为什么有四个人的脚步声？','泵房里漂着你的值班证。','','你刚才明明一直坐在这里。'][chapter],4)
+ if(seen.size===count())done(['三路都空着。为什么有四个人的脚步声？','泵房里漂着你的值班证。','','你刚才明明一直坐在这里。'][chapter],2.8)
  }else if(s==='寻'||s==='双'){
  if(cam===decoy)return hurt('别拍倒置的机位。它会顺着镜头出来。',1)
  if(cam!==target)return wrong('底片上只有一张脸。')
- if(signal<2.4){$('msg').textContent='再等一下，对焦还没完成。';notice=.8;return}
- clues++;done(pick(['她比上一帧近了三米。','照片上有你的指纹，在里面。','底片背后写着「别回头」。','她的影子还留在镜头里。','相机里传来一声吞咽。']),3.4)
+ if(signal<1.65){$('msg').textContent='再等一下，对焦还没完成。';notice=.8;return}
+ clues++;done(['相机里传来一声吞咽。','她的手已经伸到门外了。','底片背后写着「别回头」。'][chapter],2.5)
  }
 }
 A.onclick=()=>act(true);B.onclick=()=>act(false)
 function ending(answer){
  if(answer)return hurt('电话里传来你自己的尖叫。',1)
  set('完',0);$('panel').hidden=$('status').hidden=$('pause').hidden=true;$('off').style.display='block'
- modal(mistakes===0&&attempts===0&&clues>=8?'结局 · 无人接班':'结局 · 交班成功',mistakes===0&&attempts===0&&clues>=8?'你带着全部底片离开了。\n天亮后，照片里只剩一张空椅子。':'你终于走出了楼。\n路过门卫室时，里面的你抬头看了你一眼。\n\n今晚拍下 '+clues+' 张底片。','返回片头',()=>location.reload())
+ modal(mistakes===0&&attempts===0&&clues>=3?'结局 · 无人接班':'结局 · 交班成功',mistakes===0&&attempts===0&&clues>=3?'你带着全部底片离开了。\n天亮后，照片里只剩一张空椅子。':'你终于走出了楼。\n路过门卫室时，里面的你抬头看了你一眼。\n\n今晚拍下 '+clues+' 张底片。','返回片头',()=>location.reload())
 }
 function pause(){
  if(paused||$('pause').hidden)return
@@ -356,16 +366,16 @@ function update(dt){
 if(flash>0){flash-=dt;if(flash<=0)render()}
  if(s==='死'){
  film.style.transform='translate(-50%,-50%) scale('+(1+time*.29+Math.random()*.04)+')'
- if(remain<=0){state='停';attempts++;modal('录影中断',reason+'\n第 '+(chapter+1)+' 章 · 事件 '+(index+1),'从这里重试',()=>{if(index===chapters[chapter][2].length-1&&chapter===4)index--;run()},'返回片头',()=>location.reload())}
+ if(remain<=0){state='停';attempts++;modal('录影中断',reason+'\n第 '+(chapter+1)+' 章 · 事件 '+(index+1),'从这里重试',()=>{run()},'返回片头',()=>location.reload())}
  return
  }
- if(s==='过'){if(remain<=0){index++;run()}return}
+ if(s==='过'||s==='映'){if(remain<=0){index++;run()}return}
  if(s==='终'){if(time>beat){beat=time+4;fx(1000,1,.11);fx(1020,1,.09,1020,.4)}return}
  if(s==='黑'){
  if(time>beat&&remain>1.5){beat=time+1.4;knock();fx(1370,1.8,.17,250,0,true)}
  if(remain<=0){F.style.color='#6bffa4';F.textContent='●';say('安全，可以开屏。','绿灯亮了。')}
- else if(time>3&&remain>1.5){$('msg').textContent='安全，可以开屏。';F.textContent='○'}
- else if(time>=3){F.textContent='';$('msg').textContent='「你怎么还不开？」'}
+ else if(chapter>0&&time>2&&remain>1.5){$('msg').textContent='安全，可以开屏。';F.textContent='○'}
+ else if(chapter>0&&time>=3){F.textContent='';$('msg').textContent='「你怎么还不开？」'}
  return
  }
  if(s==='电'){
@@ -392,14 +402,14 @@ if(flash>0){flash-=dt;if(flash<=0)render()}
  let found=cam===target
  if(s==='跟'){
  if(found)progress+=dt
- if(progress>=14)return done('追踪结束。最后一帧拍的是你的后脑。')
- if(!notice)$('msg').textContent='追踪  '+Math.floor(progress)+' / 14 秒'
+ if(progress>=8)return done('追踪结束。最后一帧拍的是你的后脑。')
+ if(!notice)$('msg').textContent='追踪  '+Math.floor(progress)+' / 8 秒'
  lens(found,1)
  if(time>=next){lens(false);let prev=target;target=randomCam(prev);next=time+4.8;hiss();render();$('tip').textContent='拖行声来自'+names[target]+'。跟上她。'}
  }else{
  if(time>=next){next+=6;if(s==='双'&&!found){let old=target;target=randomCam(decoy);if(target===old)target=randomCam(decoy);signal=0;hiss()}render()}
- lens(found||cam===decoy,signal/2.4)
- if(!notice)$('msg').textContent=found||cam===decoy?signal>=2.4?'对焦完成。':'保持镜头稳定。':time>10?'有脚步声，来自'+names[target]+'。':'寻找人影。'
+ lens(found||cam===decoy,signal/1.65)
+ if(!notice)$('msg').textContent=found||cam===decoy?signal>=1.65?'对焦完成。':'保持镜头稳定。':time>10?'有脚步声，来自'+names[target]+'。':'寻找人影。'
  }
  }
  }
@@ -414,12 +424,12 @@ if(flash>0){flash-=dt;if(flash<=0)render()}
  if(s==='息'){
  if(time>=next){
  if(signal)return hurt('呼吸声暴露了你。每次变灯都要操作。',1)
- if(step===6)return done('那口气，终于从耳后移开了。')
- signal=1;step++;next=time+2.7;F.style.color=step%2?'#fff':'#ff4536';F.textContent=step%2?'● 屏息':'● 换气';fx(step%2?1500:650,2.6,.19,240,0,true)
+ if(step===4)return done('那口气，终于从耳后移开了。')
+ signal=1;step++;next=time+2.3;F.style.color=step%2?'#fff':'#ff4536';F.textContent=step%2?'● 屏息':'● 换气';fx(step%2?1500:650,2.6,.19,240,0,true)
  }
  }
- if(remain<=0&&s!=='息')return hurt(({巡:'每个机位停留两秒后点记录。',寻:'找到正立的她，对焦完成后拍照。',双:'她会移动，听脚步，找正立人影。',跟:'点定位找她，切到她所在的机位。',敲:'三声连敲，立即关屏。',电:'记下闪过的编号，再按顺序点击机位。'})[s])
- $('meter').style.width=Math.max(0,(s==='息'?(next-time)/2.7:remain/limit)*Math.min(77,56000/innerWidth))+'%'
+ if(remain<=0&&s!=='息')return hurt(({回:'切到 06 室内，点回放。',断:'看左上角，找到 00:17 再断线。',巡:'每个机位停留两秒后点记录。',寻:'找到正立的她，对焦完成后拍照。',双:'她会移动，听脚步，找正立人影。',跟:'点定位找她，切到她所在的机位。',敲:'三声连敲，立即关屏。',电:'记下闪过的编号，再按顺序点击机位。'})[s])
+ $('meter').style.width=Math.max(0,(s==='息'?(next-time)/2.3:remain/limit)*Math.min(77,56000/innerWidth))+'%'
 }
 let prev=performance.now()
 setInterval(()=>{
